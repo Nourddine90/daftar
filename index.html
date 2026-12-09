@@ -2,62 +2,139 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>دفتر الديون</title>
-<meta name="theme-color" content="#0f172a">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>دفتر الديون - يعمل بدون إنترنت</title>
+<link rel="manifest" href="manifest.json">
 <style>
-*{box-sizing:border-box;font-family:system-ui,Arial}
-body{margin:0;background:#0f172a;color:#fff;padding:16px;padding-bottom:70px}
-h1{text-align:center;margin:5px 0 2px;font-size:26px}
-.sub{text-align:center;color:#cbd5e1;font-size:13px;margin-bottom:15px}
-.card{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px}
-input{width:100%;padding:12px;border-radius:10px;border:0;margin-bottom:8px;font-size:16px}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:#f59e0b;color:#000;font-weight:700;font-size:16px;cursor:pointer}
-.item{background:#334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.item b{font-size:17px}
-.item span{color:#fbbf24}
-.del{background:#ef4444;color:#fff;width:auto;padding:6px 10px;font-size:13px}
-.total{text-align:center;font-size:19px;font-weight:800;color:#fbbf24}
-.footer{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#0f172a;padding:8px;font-size:11px;color:#d4af37}
-.footer b{color:#d4af37}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1f5f9;color:#0f172a;font-family:Arial;padding:12px;padding-bottom:90px;max-width:480px;margin:0 auto}
+h1{text-align:center;font-size:22px;margin:8px 0;color:#0f172a}
+h1 span{color:#16a34a}
+#stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:#fff;padding:12px;border-radius:12px;text-align:center;border:1px solid #e2e8f0}
+.stat b{display:block;font-size:20px;margin-top:4px}
+.stat small{color:#64748b}
+#search{width:100%;padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-size:16px;margin:6px 0}
+#addBox{background:#fff;padding:14px;border-radius:14px;border:1px solid #e2e8f0}
+#addBox input{width:100%;padding:11px;border-radius:9px;border:1px solid #cbd5e1;font-size:15px;margin-bottom:8px}
+#addBox .row{display:flex;gap:8px}
+#addBox .row input{flex:1}
+#addBox button{width:100%;padding:13px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px;margin-top:4px}
+.card{background:#fff;padding:14px;border-radius:14px;border:1px solid #e2e8f0;margin-top:10px}
+.card .top{display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:17px}
+.card .debt{font-size:20px;font-weight:bold;color:#dc2626}
+.card .debt.zero{color:#16a34a}
+.card p{color:#64748b;font-size:13px;margin-top:4px}
+.card .actions{display:flex;gap:6px;margin-top:10px}
+.card .actions button{flex:1;padding:10px;border:none;border-radius:9px;font-weight:bold;font-size:14px}
+.btnPay{background:#16a34a;color:#fff}
+.btnDebt{background:#f59e0b}
+.btnDel{background:#fee2e2;color:#dc2626}
+.btnCall{background:#e0f2fe}
+#topBtns{display:flex;gap:8px;margin-top:10px}
+#topBtns button{flex:1;padding:10px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-weight:bold}
+#popup{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#popupBox{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:360px}
+#popupBox input{width:100%;padding:11px;border-radius:9px;border:1px solid #cbd5e1;margin:8px 0;font-size:16px}
+#popupBox button{width:100%;padding:12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold;margin-top:6px}
+#empty{text-align:center;color:#64748b;margin-top:20px;line-height:1.7}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:8px 12px;text-align:center;z-index:10}
+.footer .gold{font-size:11px;color:#d4af37;font-weight:700}
+.footer a{display:inline-block;margin-top:4px;background:#25D366;color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none}
 </style>
 </head>
 <body>
-<h1>📒 دفتر الديون</h1>
-<div class="sub">نسختك الخاصة - غير محدودة</div>
-
-<div class="card">
-<input id="name" placeholder="اسم الزبون - مثال: عبد الواحد">
-<input id="amount" type="number" placeholder="المبلغ بالدرهم - مثال: 500">
-<input id="phone" placeholder="رقم الهاتف (اختياري)">
-<button onclick="add()">+ إضافة دين</button>
+<h1>📒 دفتر <span>الديون</span></h1>
+<p style="text-align:center;color:#64748b;font-size:13px">يعمل بدون إنترنت - يحفظ في هاتفك</p>
+<div id="stats">
+<div class="stat"><small>مجموع الديون</small><b id="totalDebt" style="color:#dc2626">0</b><small>درهم</small></div>
+<div class="stat"><small>عدد الزبائن</small><b id="totalCust">0</b><small>زبون</small></div>
+<div class="stat"><small>تم استرجاعه</small><b id="totalPaid" style="color:#16a34a">0</b><small>درهم</small></div>
 </div>
-
-<div class="card">
-<input id="search" placeholder="🔍 ابحث عن زبون..." oninput="render()">
-<div class="total" id="total"></div>
+<input id="search" placeholder="🔍 ابحث باسم الزبون..." oninput="render()">
+<div id="addBox">
+<input id="newName" placeholder="اسم الزبون - مثال: محمد الحلاق">
+<input id="newPhone" placeholder="رقم الهاتف (اختياري)">
+<div class="row">
+<input id="newAmount" type="number" placeholder="المبلغ - درهم">
+<input id="newNote" placeholder="ملاحظة - مثال: خبز">
 </div>
-
+<button onclick="addCustomer()">➕ إضافة زبون / دين جديد</button>
+</div>
+<div id="topBtns">
+<button onclick="exportData()">⬇️ حفظ نسخة احتياطية</button>
+<button onclick="document.getElementById('fileInput').click()">⬆️ استرجاع نسخة</button>
+<input type="file" id="fileInput" style="display:none" onchange="importData(event)">
+</div>
 <div id="list"></div>
+<div id="empty" style="display:none">لا يوجد زبائن بعد.<br>أضف أول زبون في الأعلى.</div>
+<div id="popup"><div id="popupBox">
+<h3 id="popTitle">إضافة</h3>
+<input id="popAmount" type="number" placeholder="المبلغ بالدرهم">
+<input id="popNote" placeholder="ملاحظة">
+<button onclick="confirmPopup()">تأكيد ✅</button>
+<button onclick="closePopup()" style="background:#64748b">إلغاء</button>
+</div></div>
 
-<div class="footer">صُنع بحب بواسطة <b>Nourddine Abatal</b> ✨</div>
+<div class="footer">
+<div class="gold">صُنع بحب بواسطة Nourddine Abatal ✨</div>
+<a href="https://wa.me/212711366556" target="_blank">💬 واتساب للدعم</a>
+</div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('daftar_v1')||'[]');
-function save(){localStorage.setItem('daftar_v1',JSON.stringify(data));render();}
-function add(){
-let n=name.value.trim(), a=parseFloat(amount.value);
-if(!n||!a) return alert('اكتب الاسم والمبلغ');
-data.unshift({name:n,amount:a,phone:phone.value.trim(),date:new Date().toLocaleDateString('ar-MA')});
-name.value='';amount.value='';phone.value='';save();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let data=JSON.parse(localStorage.getItem('daftar_v1')||'[]');
+let currentId=null,currentType='';
+function save(){localStorage.setItem('daftar_v1',JSON.stringify(data));}
+function addCustomer(){
+let name=document.getElementById('newName').value.trim();
+let phone=document.getElementById('newPhone').value.trim();
+let amount=parseFloat(document.getElementById('newAmount').value)||0;
+let note=document.getElementById('newNote').value.trim();
+if(!name){alert('اكتب اسم الزبون أولا');return;}
+let c={id:Date.now(),name:name,phone:phone,debt:amount,paid:0,history:[{type:'debt',amount:amount,note:note,date:new Date().toLocaleDateString('ar-MA')}]};
+data.unshift(c);save();
+document.getElementById('newName').value='';document.getElementById('newPhone').value='';document.getElementById('newAmount').value='';document.getElementById('newNote').value='';
+render();
 }
-function del(i){if(confirm('تمسح هذا الزبون؟')){data.splice(i,1);save();}}
 function render(){
-let q=search.value.trim();
-let f=data.filter(d=>d.name.includes(q));
-let sum=data.reduce((s,d)=>s+d.amount,0);
-total.textContent='المجموع الكلي: '+sum+' درهم | عدد الزبائن: '+data.length;
-list.innerHTML=f.map((d,i)=>`<div class="item"><div><b>${d.name}</b><br><small>${d.phone||''} - ${d.date}</small></div><div><span>${d.amount} درهم</span><br><button class="del" onclick="del(${data.indexOf(d)})">حذف</button></div></div>`).join('')||'<p style="text-align:center;color:#94a3b8">لا يوجد زبائن بعد</p>';
+let q=document.getElementById('search').value.trim();
+let list=document.getElementById('list');list.innerHTML='';
+let totalDebt=0,totalPaid=0;
+for(let c of data){totalDebt+=c.debt;totalPaid+=c.paid;}
+document.getElementById('totalDebt').innerText=totalDebt;
+document.getElementById('totalCust').innerText=data.length;
+document.getElementById('totalPaid').innerText=totalPaid;
+let filtered=data.filter(c=>c.name.includes(q));
+if(filtered.length==0){document.getElementById('empty').style.display='block';}else{document.getElementById('empty').style.display='none';}
+for(let c of filtered){
+let div=document.createElement('div');div.className='card';
+div.innerHTML='<div class="top"><h3>'+c.name+'</h3><div class="debt '+(c.debt==0?'zero':'')+'">'+c.debt+' درهم'+(c.debt==0?' ✅ خالص':'')+'</div></div><p>📞 '+(c.phone||'بدون رقم')+' | تم استرجاع: '+c.paid+' درهم | آخر عملية: '+(c.history[c.history.length-1]?.note||'')+' - '+(c.history[c.history.length-1]?.date||'')+'</p><div class="actions"><button class="btnPay" onclick="openPopup('+c.id+',\'pay\')">💰 خلص</button><button class="btnDebt" onclick="openPopup('+c.id+',\'debt\')">➕ دين جديد</button></div><div class="actions"><button class="btnCall" onclick="callCust(\''+c.phone+'\')">📞 اتصل</button><button class="btnDel" onclick="delCust('+c.id+')">🗑️ حذف</button></div>';
+list.appendChild(div);
+}
+}
+function openPopup(id,type){currentId=id;currentType=type;document.getElementById('popTitle').innerText=type=='pay'?'كم خلص الزبون؟':'كم الدين الجديد؟';document.getElementById('popAmount').value='';document.getElementById('popNote').value='';document.getElementById('popup').style.display='flex';}
+function closePopup(){document.getElementById('popup').style.display='none';}
+function confirmPopup(){
+let amount=parseFloat(document.getElementById('popAmount').value)||0;
+let note=document.getElementById('popNote').value.trim();
+if(amount<=0){alert('اكتب مبلغا صحيحا');return;}
+let c=data.find(x=>x.id==currentId);
+if(currentType=='pay'){c.debt=Math.max(0,c.debt-amount);c.paid+=amount;}else{c.debt+=amount;}
+c.history.push({type:currentType,amount:amount,note:note,date:new Date().toLocaleDateString('ar-MA')});
+save();closePopup();render();
+}
+function delCust(id){if(confirm('هل تريد حذف هذا الزبون؟')){data=data.filter(x=>x.id!=id);save();render();}}
+function callCust(phone){if(!phone||phone=='بدون رقم'){alert('لا يوجد رقم');return;}window.location.href='tel:'+phone;}
+function exportData(){
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daftar-backup.json';a.click();
+alert('تم حفظ النسخة الاحتياطية.');
+}
+function importData(e){
+let file=e.target.files[0];if(!file) return;
+let r=new FileReader();r.onload=function(){try{data=JSON.parse(r.result);save();render();alert('تم استرجاع النسخة بنجاح');}catch(err){alert('الملف غير صحيح');}};r.readAsText(file);
 }
 render();
 </script>
