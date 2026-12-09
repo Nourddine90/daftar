@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر الديون</title>
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#0f172a;color:#fff;padding:16px;padding-bottom:70px}
+h1{text-align:center;margin:5px 0 2px;font-size:26px}
+.sub{text-align:center;color:#cbd5e1;font-size:13px;margin-bottom:15px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px}
+input{width:100%;padding:12px;border-radius:10px;border:0;margin-bottom:8px;font-size:16px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#f59e0b;color:#000;font-weight:700;font-size:16px;cursor:pointer}
+.item{background:#334155;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.item b{font-size:17px}
+.item span{color:#fbbf24}
+.del{background:#ef4444;color:#fff;width:auto;padding:6px 10px;font-size:13px}
+.total{text-align:center;font-size:19px;font-weight:800;color:#fbbf24}
+.footer{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#0f172a;padding:8px;font-size:11px;color:#d4af37}
+.footer b{color:#d4af37}
+</style>
+</head>
+<body>
+<h1>📒 دفتر الديون</h1>
+<div class="sub">نسختك الخاصة - غير محدودة</div>
+
+<div class="card">
+<input id="name" placeholder="اسم الزبون - مثال: عبد الواحد">
+<input id="amount" type="number" placeholder="المبلغ بالدرهم - مثال: 500">
+<input id="phone" placeholder="رقم الهاتف (اختياري)">
+<button onclick="add()">+ إضافة دين</button>
+</div>
+
+<div class="card">
+<input id="search" placeholder="🔍 ابحث عن زبون..." oninput="render()">
+<div class="total" id="total"></div>
+</div>
+
+<div id="list"></div>
+
+<div class="footer">صُنع بحب بواسطة <b>Nourddine Abatal</b> ✨</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('daftar_v1')||'[]');
+function save(){localStorage.setItem('daftar_v1',JSON.stringify(data));render();}
+function add(){
+let n=name.value.trim(), a=parseFloat(amount.value);
+if(!n||!a) return alert('اكتب الاسم والمبلغ');
+data.unshift({name:n,amount:a,phone:phone.value.trim(),date:new Date().toLocaleDateString('ar-MA')});
+name.value='';amount.value='';phone.value='';save();
+}
+function del(i){if(confirm('تمسح هذا الزبون؟')){data.splice(i,1);save();}}
+function render(){
+let q=search.value.trim();
+let f=data.filter(d=>d.name.includes(q));
+let sum=data.reduce((s,d)=>s+d.amount,0);
+total.textContent='المجموع الكلي: '+sum+' درهم | عدد الزبائن: '+data.length;
+list.innerHTML=f.map((d,i)=>`<div class="item"><div><b>${d.name}</b><br><small>${d.phone||''} - ${d.date}</small></div><div><span>${d.amount} درهم</span><br><button class="del" onclick="del(${data.indexOf(d)})">حذف</button></div></div>`).join('')||'<p style="text-align:center;color:#94a3b8">لا يوجد زبائن بعد</p>';
+}
+render();
+</script>
+</body>
+</html>
